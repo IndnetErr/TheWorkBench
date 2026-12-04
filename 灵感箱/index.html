@@ -1,0 +1,1044 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-palette="sage" data-glass="standard">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta
+      name="description"
+      content="灵感工作台把项目、任务、进度和灵感收集放在同一个页面里，帮助你把想法真正推进到完成。"
+    >
+    <meta name="theme-color" content="#f2ecdf">
+    <title>灵感工作台 · 项目、任务与灵感</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2328211c'/%3E%3Cpath d='M32 10l4.8 15.2L52 30l-15.2 4.8L32 50l-4.8-15.2L12 30l15.2-4.8L32 10z' fill='%23f28b5f'/%3E%3C/svg%3E"
+    >
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+    <script src="workbench.js" defer></script>
+    <script src="settings.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#mainContent">跳到正文</a>
+
+    <div class="page-atmosphere" aria-hidden="true">
+      <span class="wallpaper-layer" id="wallpaperLayer"></span>
+      <span class="orb orb-one"></span>
+      <span class="orb orb-two"></span>
+      <span class="grain"></span>
+    </div>
+
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" role="presentation">
+              <path d="M16 2.5l3 10.5L29.5 16 19 19l-3 10.5L13 19 2.5 16 13 13l3-10.5z"></path>
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <strong>灵感工作台</strong>
+            <small>CREATIVE DESK</small>
+          </span>
+        </div>
+
+        <nav class="app-nav" aria-label="工作台导航">
+          <span class="nav-indicator" id="navIndicator" aria-hidden="true"></span>
+          <button class="app-nav-item is-active" type="button" data-view="projects" aria-current="page">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3.5" y="3.5" width="7" height="7" rx="1.5"></rect>
+              <rect x="13.5" y="3.5" width="7" height="7" rx="1.5"></rect>
+              <rect x="3.5" y="13.5" width="7" height="7" rx="1.5"></rect>
+              <rect x="13.5" y="13.5" width="7" height="7" rx="1.5"></rect>
+            </svg>
+            <span>项目</span>
+            <small class="nav-count" id="projectNavCount">0</small>
+          </button>
+          <button class="app-nav-item" type="button" data-view="today">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="8.5"></circle>
+              <path d="M12 7v5l3.2 2"></path>
+            </svg>
+            <span>今天</span>
+            <small class="nav-count" id="todayNavCount">0</small>
+          </button>
+          <button class="app-nav-item" type="button" data-view="ideas">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2.5l2.8 6.7L21.5 12l-6.7 2.8L12 21.5l-2.8-6.7L2.5 12l6.7-2.8L12 2.5z"></path>
+            </svg>
+            <span>灵感箱</span>
+          </button>
+        </nav>
+
+        <div class="header-actions">
+          <button
+            class="header-action window-control-action"
+            id="fullscreenToggle"
+            type="button"
+            aria-label="进入全屏"
+            aria-pressed="false"
+            title="进入全屏"
+          >
+            <svg class="enter-fullscreen-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 4H4v5M15 4h5v5M9 20H4v-5m11 5h5v-5"></path>
+            </svg>
+            <svg class="exit-fullscreen-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9h5V4M20 9h-5V4M4 15h5v5m11-5h-5v5"></path>
+            </svg>
+            <span>全屏</span>
+          </button>
+          <button
+            class="header-action settings-trigger"
+            id="settingsToggle"
+            type="button"
+            aria-label="打开设置"
+            aria-expanded="false"
+            aria-controls="settingsPanel"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="3.2"></circle>
+              <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.6v-.2h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1z"></path>
+            </svg>
+            <span>设置</span>
+          </button>
+
+          <section
+            class="settings-panel"
+            id="settingsPanel"
+            role="dialog"
+            aria-label="工作台设置"
+            hidden
+          >
+            <header class="settings-header">
+              <div>
+                <p class="section-kicker">WORKSPACE SETTINGS</p>
+                <h2>设置</h2>
+              </div>
+              <button class="modal-close settings-close" id="closeSettingsButton" type="button" aria-label="关闭设置">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m6 6 12 12M18 6 6 18"></path>
+                </svg>
+              </button>
+            </header>
+
+            <div class="settings-scroll">
+              <section class="settings-card" style="--stack-index: 0" aria-labelledby="themeSettingsTitle">
+                <header>
+                  <div>
+                    <p class="settings-label">APPEARANCE</p>
+                    <h3 id="themeSettingsTitle">主题</h3>
+                  </div>
+                  <span>决定界面明暗</span>
+                </header>
+                <div class="settings-segment" id="themeChoices" role="group" aria-label="选择主题">
+                  <button type="button" data-theme-mode="system">跟随系统</button>
+                  <button type="button" data-theme-mode="light">浅色</button>
+                  <button type="button" data-theme-mode="dark">深色</button>
+                </div>
+                <div class="palette-setting">
+                  <span class="settings-label">界面配色</span>
+                  <div class="palette-grid" id="paletteChoices" role="group" aria-label="选择界面配色">
+                    <button type="button" data-palette-option="sage">
+                      <span class="palette-swatch palette-swatch--sage" aria-hidden="true"></span>
+                      <span>雾青苔</span>
+                    </button>
+                    <button type="button" data-palette-option="ocean">
+                      <span class="palette-swatch palette-swatch--ocean" aria-hidden="true"></span>
+                      <span>海盐蓝</span>
+                    </button>
+                    <button type="button" data-palette-option="indigo">
+                      <span class="palette-swatch palette-swatch--indigo" aria-hidden="true"></span>
+                      <span>石墨靛</span>
+                    </button>
+                    <button type="button" data-palette-option="warm">
+                      <span class="palette-swatch palette-swatch--warm" aria-hidden="true"></span>
+                      <span>暖砂朱</span>
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              <section class="settings-card" style="--stack-index: 1" aria-labelledby="wallpaperSettingsTitle">
+                <header>
+                  <div>
+                    <p class="settings-label">BACKDROP</p>
+                    <h3 id="wallpaperSettingsTitle">壁纸</h3>
+                  </div>
+                  <span>默认暖纸与炭纸</span>
+                </header>
+                <div class="wallpaper-grid" id="wallpaperGrid"></div>
+                <input
+                  id="wallpaperFile"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  hidden
+                >
+                <div class="wallpaper-focus">
+                  <div>
+                    <span class="settings-label">显示方式</span>
+                    <div class="settings-segment settings-segment--compact" id="wallpaperBlurChoices" role="group" aria-label="壁纸显示方式">
+                      <button type="button" data-wallpaper-blur="0">清晰</button>
+                      <button type="button" data-wallpaper-blur="10">柔焦</button>
+                    </div>
+                  </div>
+                  <label class="blur-range" id="wallpaperBlurRangeWrap" hidden>
+                    <span>柔焦强度 <strong id="wallpaperBlurValue">10px</strong></span>
+                    <input id="wallpaperBlurRange" type="range" min="2" max="24" step="1" value="10">
+                  </label>
+                </div>
+                <p class="settings-note" id="wallpaperStatus">正在读取壁纸设置…</p>
+              </section>
+
+              <section class="settings-card" style="--stack-index: 2" aria-labelledby="glassSettingsTitle">
+                <header>
+                  <div>
+                    <p class="settings-label">MATERIAL</p>
+                    <h3 id="glassSettingsTitle">玻璃强度</h3>
+                  </div>
+                  <span>平衡通透与可读性</span>
+                </header>
+                <div class="settings-segment glass-choices" id="glassChoices" role="group" aria-label="选择玻璃强度">
+                  <button type="button" data-glass-level="clear">
+                    <strong>通透</strong>
+                    <small>模糊 12px</small>
+                  </button>
+                  <button type="button" data-glass-level="standard">
+                    <strong>标准</strong>
+                    <small>模糊 18px</small>
+                  </button>
+                  <button type="button" data-glass-level="dense">
+                    <strong>浓雾</strong>
+                    <small>模糊 26px</small>
+                  </button>
+                </div>
+              </section>
+
+              <section class="settings-card" style="--stack-index: 3" aria-labelledby="dataSettingsTitle">
+                <header>
+                  <div>
+                    <p class="settings-label">PORTABLE DATA</p>
+                    <h3 id="dataSettingsTitle">数据与备份</h3>
+                  </div>
+                  <span>内容只保存在本机</span>
+                </header>
+                <div class="settings-data-summary">
+                  <span><strong id="settingsProjectCount">0</strong> 项目</span>
+                  <span><strong id="settingsTaskCount">0</strong> 任务</span>
+                  <span><strong id="settingsIdeaCount">0</strong> 灵感</span>
+                </div>
+                <div class="settings-data-actions">
+                  <button class="settings-action-button" id="exportButton" type="button">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 3v12m0 0 4-4m-4 4-4-4M5 16v4h14v-4"></path>
+                    </svg>
+                    <span>
+                      <strong>导出完整工作台</strong>
+                      <small>项目、任务、灵感与壁纸设置</small>
+                    </span>
+                  </button>
+                  <button class="settings-action-button" id="importButton" type="button">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 15V3m0 0 4 4m-4-4L8 7M5 16v4h14v-4"></path>
+                    </svg>
+                    <span>
+                      <strong>导入或恢复</strong>
+                      <small>校验后替换当前数据</small>
+                    </span>
+                  </button>
+                  <input id="importFile" type="file" accept=".json,application/json" hidden>
+                </div>
+                <p class="settings-note">自定义壁纸保存在浏览器 IndexedDB 中。</p>
+                <p class="settings-note">
+                  独立窗口可自由缩放，使用右上角按钮切换全屏。
+                </p>
+              </section>
+            </div>
+          </section>
+        </div>
+      </div>
+    </header>
+
+    <main id="mainContent">
+      <section class="workbench-view projects-view" id="projectsView" data-view-panel>
+        <header class="view-heading">
+          <div>
+            <p class="section-kicker">PROJECT WORKBENCH</p>
+            <h1>项目工作台</h1>
+            <p class="view-description">从一个明确目标开始，把工作拆成下一步可以完成的任务。</p>
+          </div>
+          <button class="primary-button view-primary-action" id="newProjectButton" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 5v14M5 12h14"></path>
+            </svg>
+            <span>新建项目</span>
+          </button>
+        </header>
+
+        <div class="project-workspace">
+          <aside class="project-rail" aria-label="项目清单">
+            <header class="rail-heading">
+              <div>
+                <h2>项目清单</h2>
+                <span id="projectListCount">0 个进行中</span>
+              </div>
+            </header>
+
+            <label class="rail-search">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="10.8" cy="10.8" r="6.8"></circle>
+                <path d="m16 16 5 5"></path>
+              </svg>
+              <span class="sr-only">搜索项目</span>
+              <input id="projectSearchInput" type="search" placeholder="搜索项目" autocomplete="off">
+            </label>
+
+            <div class="project-filters" role="group" aria-label="筛选项目">
+              <button class="project-filter is-active" type="button" data-project-filter="all" aria-pressed="true">全部</button>
+              <button class="project-filter" type="button" data-project-filter="active" aria-pressed="false">进行中</button>
+              <button class="project-filter" type="button" data-project-filter="paused" aria-pressed="false">已暂停</button>
+              <button class="project-filter" type="button" data-project-filter="done" aria-pressed="false">已完成</button>
+            </div>
+
+            <div class="project-list" id="projectList"></div>
+
+            <div class="rail-empty" id="projectListEmpty" hidden>
+              <span aria-hidden="true">↗</span>
+              <p id="projectListEmptyText">还没有项目。先创建一个想完成的结果。</p>
+              <button class="text-button" id="railNewProjectButton" type="button">新建项目</button>
+            </div>
+          </aside>
+
+          <section class="project-detail" id="projectDetail" aria-label="项目详情">
+            <div class="detail-empty" id="projectDetailEmpty">
+              <span class="detail-empty-mark" aria-hidden="true">
+                <svg viewBox="0 0 64 64">
+                  <path d="M12 14h26l14 14v22H12V14z"></path>
+                  <path d="M38 14v14h14M20 37h20M20 43h13"></path>
+                </svg>
+              </span>
+              <p class="section-kicker">YOUR NEXT PROJECT</p>
+              <h2>先定义一个想完成的结果</h2>
+              <p>项目负责方向，任务负责推进。创建第一个项目后，它会一直出现在这里。</p>
+              <button class="primary-button" id="emptyNewProjectButton" type="button">创建第一个项目</button>
+            </div>
+
+            <div id="projectDetailContent" hidden>
+              <header class="project-detail-header">
+                <div class="project-title-row">
+                  <span class="project-status-pill" id="projectStatusPill">进行中</span>
+                  <div class="project-detail-actions">
+                    <button class="icon-text-button" id="editProjectButton" type="button">
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m14.5 5.5 4 4M4 20l4.3-1 11.2-11.2a1.8 1.8 0 0 0 0-2.5l-.8-.8a1.8 1.8 0 0 0-2.5 0L5 15.7 4 20z"></path>
+                      </svg>
+                      编辑
+                    </button>
+                    <button class="icon-text-button is-danger" id="deleteProjectButton" type="button">
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4.5 7h15M9 7V4.5h6V7m-8.5 0 .8 13h9.4l.8-13"></path>
+                      </svg>
+                      删除
+                    </button>
+                  </div>
+                </div>
+                <h2 id="projectTitle">项目名称</h2>
+                <p class="project-objective" id="projectObjective"></p>
+                <div class="project-meta-row">
+                  <span id="projectDeadlineMeta">未设截止日期</span>
+                  <span id="projectUpdatedMeta"></span>
+                </div>
+              </header>
+
+              <section class="project-progress-card" aria-label="项目进度">
+                <div class="progress-heading">
+                  <span>整体进度</span>
+                  <strong id="projectProgressText">0%</strong>
+                </div>
+                <div class="progress-track" aria-hidden="true">
+                  <span id="projectProgressBar"></span>
+                </div>
+                <p id="projectProgressDetail">完成 0 / 0 项任务</p>
+              </section>
+
+              <section class="next-task-card" id="nextTaskCard" hidden>
+                <div>
+                  <span class="section-kicker">NEXT ACTION</span>
+                  <p id="nextTaskTitle"></p>
+                  <small id="nextTaskMeta"></small>
+                </div>
+                <button class="secondary-button" id="openNextTaskButton" type="button">打开任务</button>
+              </section>
+
+              <section class="task-section" aria-labelledby="taskSectionTitle">
+                <header class="task-section-header">
+                  <div>
+                    <h3 id="taskSectionTitle">任务清单</h3>
+                    <span id="taskSectionMeta">0 项任务</span>
+                  </div>
+                  <label class="task-filter">
+                    <span class="sr-only">筛选任务</span>
+                    <select id="taskStatusFilter">
+                      <option value="all">全部状态</option>
+                      <option value="todo">待开始</option>
+                      <option value="doing">进行中</option>
+                      <option value="blocked">被阻塞</option>
+                      <option value="done">已完成</option>
+                    </select>
+                  </label>
+                </header>
+
+                <form class="quick-task-form" id="quickTaskForm">
+                  <label class="sr-only" for="quickTaskInput">添加任务</label>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14"></path>
+                  </svg>
+                  <input id="quickTaskInput" type="text" maxlength="120" placeholder="添加一个任务，按回车创建">
+                  <button type="submit">添加</button>
+                </form>
+
+                <div class="task-list" id="taskList"></div>
+                <div class="task-empty" id="taskEmpty" hidden>
+                  <p>这个项目还没有任务。</p>
+                  <button class="text-button" id="taskEmptyAction" type="button">添加第一个任务</button>
+                </div>
+              </section>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="workbench-view today-view" id="todayView" data-view-panel hidden>
+        <header class="view-heading today-heading">
+          <div>
+            <p class="section-kicker">TODAY AT A GLANCE</p>
+            <h1>今天，先推进一小步。</h1>
+            <p class="view-description" id="todayDescription">正在汇总所有项目。</p>
+          </div>
+          <button class="secondary-button view-primary-action" id="todayNewTaskButton" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 5v14M5 12h14"></path>
+            </svg>
+            添加任务
+          </button>
+        </header>
+
+        <div class="today-summary">
+          <article>
+            <span>今天到期</span>
+            <strong id="todayDueCount">0</strong>
+          </article>
+          <article>
+            <span>已经逾期</span>
+            <strong id="todayOverdueCount">0</strong>
+          </article>
+          <article>
+            <span>正在进行</span>
+            <strong id="todayDoingCount">0</strong>
+          </article>
+          <article>
+            <span>被阻塞</span>
+            <strong id="todayBlockedCount">0</strong>
+          </article>
+        </div>
+
+        <div class="today-layout">
+          <div class="today-main">
+            <section class="focus-card" id="todayFocusCard" aria-labelledby="todayFocusTitle">
+              <header>
+                <span class="section-kicker">TODAY'S FOCUS</span>
+                <span id="todayFocusProject"></span>
+              </header>
+              <h2 id="todayFocusTitle">今天还没有设置重点</h2>
+              <p id="todayFocusDescription">从任务详情里选择“设为今日重点”，或者让系统自动推荐最需要推进的一项。</p>
+              <div class="focus-card-actions">
+                <button class="primary-button" id="openTodayFocusButton" type="button" hidden>打开任务</button>
+                <button class="secondary-button" id="clearTodayFocusButton" type="button" hidden>取消重点</button>
+                <button class="secondary-button" id="chooseTodayFocusButton" type="button">去任务里选择</button>
+              </div>
+            </section>
+
+            <section class="today-task-section" aria-labelledby="todayTasksTitle">
+              <header class="task-section-header">
+                <div>
+                  <h3 id="todayTasksTitle">需要处理</h3>
+                  <span id="todayTaskMeta">把今天真正重要的事情放在眼前</span>
+                </div>
+              </header>
+              <div class="task-list today-task-list" id="todayTaskList"></div>
+              <div class="task-empty" id="todayTaskEmpty" hidden>
+                <p>今天没有到期或进行中的任务。</p>
+                <button class="text-button" id="todayEmptyAction" type="button">打开项目清单</button>
+              </div>
+            </section>
+
+            <section class="idea-actions-section" aria-labelledby="ideaActionsTitle">
+              <header class="task-section-header">
+                <div>
+                  <h3 id="ideaActionsTitle">灵感行动</h3>
+                  <span>来自灵感箱的下一步</span>
+                </div>
+                <button class="text-button" id="openIdeasButton" type="button">进入灵感箱</button>
+              </header>
+              <div class="idea-action-list" id="ideaActionList"></div>
+              <div class="task-empty" id="ideaActionEmpty" hidden>
+                <p>目前没有正在发芽的灵感。</p>
+              </div>
+            </section>
+          </div>
+
+          <aside class="today-project-pulse">
+            <header>
+              <p class="section-kicker">PROJECT PULSE</p>
+              <h2>项目脉搏</h2>
+            </header>
+            <div id="todayProjectPulse"></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="workbench-view ideas-workbench-view" id="ideasView" data-view-panel hidden>
+      <section class="hero" aria-labelledby="pageTitle">
+        <div class="hero-copy">
+          <p class="eyebrow"><span></span>随时捕捉，慢慢发酵</p>
+          <h1 id="pageTitle">先收进来，<br><em>再慢慢发芽。</em></h1>
+          <p class="hero-description">
+            别让好点子死在聊天框里。先把它丢进箱子，
+            <br class="desktop-break">整理的事，留给更清醒的时刻。
+          </p>
+        </div>
+
+        <aside class="stats-sheet" aria-label="灵感统计">
+          <span class="stats-stamp" aria-hidden="true">COLLECTION</span>
+          <div class="stat">
+            <strong id="totalCount">0</strong>
+            <span>条灵感</span>
+          </div>
+          <div class="stat">
+            <strong id="organizedCount">0</strong>
+            <span>已整理</span>
+          </div>
+          <div class="stat">
+            <strong id="sproutingCount">0</strong>
+            <span>正在发芽</span>
+          </div>
+          <p id="todayLabel">今天也值得留下点什么。</p>
+        </aside>
+      </section>
+
+      <section class="capture-card" aria-labelledby="captureTitle">
+        <header class="capture-heading">
+          <div>
+            <p class="section-kicker">QUICK CAPTURE</p>
+            <h2 id="captureTitle">记下此刻</h2>
+          </div>
+          <span class="capture-note">不用完整，先记下来</span>
+        </header>
+
+        <form id="captureForm" novalidate>
+          <label class="sr-only" for="ideaInput">写下一条灵感</label>
+          <textarea
+            id="ideaInput"
+            name="content"
+            rows="3"
+            maxlength="2000"
+            placeholder="脑子里刚刚闪过了什么？一句话、一个链接、半成品都可以……"
+            spellcheck="true"
+          ></textarea>
+
+          <div class="composer-meta">
+            <span id="charCount">0 / 2000</span>
+            <span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> 保存</span>
+          </div>
+
+          <div class="tag-editor">
+            <label for="tagInput">标签</label>
+            <div class="tag-chips" id="composerTags"></div>
+            <input
+              id="tagInput"
+              type="text"
+              maxlength="18"
+              autocomplete="off"
+              list="tagSuggestions"
+              placeholder="输入后按回车，例如：产品"
+            >
+            <datalist id="tagSuggestions"></datalist>
+          </div>
+
+          <div class="capture-actions">
+            <p class="shortcut-hint">按 <kbd>N</kbd> 随时回到这里</p>
+            <button class="primary-button" id="saveIdeaButton" type="submit" disabled>
+              <span>收进箱子</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12h14m-5-5 5 5-5 5"></path>
+              </svg>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="library" aria-labelledby="libraryTitle">
+        <header class="library-heading">
+          <div>
+            <p class="section-kicker">YOUR COLLECTION</p>
+            <h2 id="libraryTitle">灵感一览</h2>
+          </div>
+
+          <div class="library-controls">
+            <label class="search-box">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="10.8" cy="10.8" r="6.8"></circle>
+                <path d="m16 16 5 5"></path>
+              </svg>
+              <span class="sr-only">搜索灵感</span>
+              <input id="searchInput" type="search" placeholder="搜索内容或标签" autocomplete="off">
+              <kbd>/</kbd>
+            </label>
+
+            <label class="sort-box">
+              <span class="sr-only">排序方式</span>
+              <select id="sortSelect">
+                <option value="newest">最新收集</option>
+                <option value="oldest">最早收集</option>
+                <option value="updated">最近编辑</option>
+              </select>
+            </label>
+
+            <button class="random-button" id="randomButton" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 7h3.5c4.5 0 4.5 10 9 10H20m0 0-3-3m3 3-3 3M4 17h3.5c1.5 0 2.5-1.1 3.4-2.7M14 8.5c1-.9 1.8-1.5 2.8-1.5H20m0 0-3-3m3 3-3 3"></path>
+              </svg>
+              <span>抽条旧灵感</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="filter-bar">
+          <div class="filter-tabs" role="group" aria-label="按状态筛选">
+            <button class="filter-tab is-active" type="button" data-filter="all" aria-pressed="true">
+              全部
+            </button>
+            <button class="filter-tab" type="button" data-filter="pinned" aria-pressed="false">
+              置顶
+            </button>
+            <button class="filter-tab" type="button" data-filter="inbox" aria-pressed="false">
+              收件箱
+            </button>
+            <button class="filter-tab" type="button" data-filter="organized" aria-pressed="false">
+              已整理
+            </button>
+            <button class="filter-tab" type="button" data-filter="sprouting" aria-pressed="false">
+              发芽中
+            </button>
+            <button class="filter-tab" type="button" data-filter="sprouted" aria-pressed="false">
+              已发芽
+            </button>
+          </div>
+          <span class="result-count" id="resultCount" aria-live="polite">0 条灵感</span>
+        </div>
+
+        <div class="tag-filter-bar" id="tagFilterBar" hidden>
+          <span>标签</span>
+          <div class="all-tags" id="tagFilters"></div>
+        </div>
+
+        <div class="idea-grid" id="ideaGrid"></div>
+
+        <div class="empty-state" id="emptyState" hidden>
+          <span class="empty-mark" aria-hidden="true">
+            <svg viewBox="0 0 64 64">
+              <path d="M32 7l5 20 20 5-20 5-5 20-5-20-20-5 20-5 5-20z"></path>
+            </svg>
+          </span>
+          <h3 id="emptyTitle">箱子还是空的</h3>
+          <p id="emptyText">把第一条半成品想法丢进来吧，这里不要求完整。</p>
+          <button class="text-button" id="emptyAction" type="button">写第一条灵感</button>
+        </div>
+      </section>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>灵感工作台 <span>·</span> 所有内容只保存在你的浏览器里</p>
+      <p><span id="footerDate"></span> <span>·</span> 记得回来看看</p>
+    </footer>
+
+    <dialog class="modal edit-modal" id="editDialog" aria-labelledby="editDialogTitle">
+      <form id="editForm" method="dialog" novalidate>
+        <header class="modal-header">
+          <div>
+            <p class="section-kicker">REFINE THE IDEA</p>
+            <h2 id="editDialogTitle">整理这条灵感</h2>
+          </div>
+          <button class="modal-close" id="closeEditButton" type="button" aria-label="关闭编辑窗口">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m6 6 12 12M18 6 6 18"></path>
+            </svg>
+          </button>
+        </header>
+
+        <label class="field-label" for="editContent">灵感内容</label>
+        <textarea id="editContent" rows="6" maxlength="2000"></textarea>
+        <div class="edit-meta">
+          <span id="editCharCount">0 / 2000</span>
+          <span id="editDate"></span>
+        </div>
+
+        <div class="tag-editor tag-editor--modal">
+          <label for="editTagInput">标签</label>
+          <div class="tag-chips" id="editTags"></div>
+          <input
+            id="editTagInput"
+            type="text"
+            maxlength="18"
+            autocomplete="off"
+            list="tagSuggestions"
+            placeholder="输入后按回车"
+          >
+        </div>
+
+        <label class="organized-toggle">
+          <input id="editOrganized" type="checkbox">
+          <span class="checkbox-ui" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="m5 12 4 4L19 6"></path>
+            </svg>
+          </span>
+          <span>
+            <strong>已经整理过了</strong>
+            <small>它会从收件箱移入“已整理”</small>
+          </span>
+        </label>
+
+        <footer class="modal-actions">
+          <button class="secondary-button" id="cancelEditButton" type="button">取消</button>
+          <button class="primary-button" type="submit">保存修改</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <dialog class="modal random-modal" id="randomDialog" aria-labelledby="randomDialogTitle">
+      <div class="random-card">
+        <header class="modal-header">
+          <div>
+            <p class="section-kicker">A NOTE FROM BEFORE</p>
+            <h2 id="randomDialogTitle">过去的你，留了一张纸条</h2>
+          </div>
+          <button class="modal-close" id="closeRandomButton" type="button" aria-label="关闭">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m6 6 12 12M18 6 6 18"></path>
+            </svg>
+          </button>
+        </header>
+
+        <span class="quote-mark" aria-hidden="true">“</span>
+        <p class="random-content" id="randomContent"></p>
+        <div class="random-tags" id="randomTags"></div>
+        <p class="random-date" id="randomDate"></p>
+
+        <footer class="modal-actions modal-actions--spread random-actions">
+          <button class="secondary-button" id="anotherRandomButton" type="button">
+            再抽一条
+          </button>
+          <div class="random-primary-actions">
+            <button class="secondary-button" id="organizeRandomButton" type="button">
+              收好这条
+            </button>
+            <button class="primary-button" id="randomSproutButton" type="button">
+              让它发芽
+            </button>
+          </div>
+        </footer>
+      </div>
+    </dialog>
+
+    <dialog class="modal sprout-modal" id="sproutDialog" aria-labelledby="sproutDialogTitle">
+      <form id="sproutForm" method="dialog" novalidate>
+        <header class="modal-header">
+          <div>
+            <p class="section-kicker">LET IT GROW</p>
+            <h2 id="sproutDialogTitle">让这条灵感发芽</h2>
+          </div>
+          <button class="modal-close" id="closeSproutButton" type="button" aria-label="关闭">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m6 6 12 12M18 6 6 18"></path>
+            </svg>
+          </button>
+        </header>
+
+        <blockquote class="sprout-context" id="sproutContext"></blockquote>
+
+        <label class="field-label" for="sproutAction">最小的下一步是什么？</label>
+        <textarea
+          id="sproutAction"
+          rows="3"
+          maxlength="100"
+          placeholder="例如：先画出首页的三个主要区域"
+        ></textarea>
+        <div class="edit-meta sprout-meta">
+          <span>一次只做一步，完成后再决定下一步</span>
+          <span id="sproutCharCount">0 / 100</span>
+        </div>
+
+        <fieldset class="due-fieldset">
+          <legend>计划什么时候做？</legend>
+          <div class="due-options">
+            <label>
+              <input type="radio" name="sproutDue" value="today" checked>
+              <span>今天</span>
+            </label>
+            <label>
+              <input type="radio" name="sproutDue" value="week">
+              <span>本周</span>
+            </label>
+            <label>
+              <input type="radio" name="sproutDue" value="none">
+              <span>暂不设期限</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <label class="field-label" for="sproutNote">行动备注，可选</label>
+        <input
+          class="text-field"
+          id="sproutNote"
+          type="text"
+          maxlength="160"
+          placeholder="需要提前准备什么？"
+        >
+
+        <footer class="modal-actions">
+          <button class="secondary-button" id="cancelSproutButton" type="button">取消</button>
+          <button class="primary-button" type="submit">开始发芽</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <dialog class="modal complete-modal" id="completeDialog" aria-labelledby="completeDialogTitle">
+      <form id="completeForm" method="dialog" novalidate>
+        <header class="modal-header">
+          <div>
+            <p class="section-kicker">ONE STEP AT A TIME</p>
+            <h2 id="completeDialogTitle">完成当前这一步</h2>
+          </div>
+          <button class="modal-close" id="closeCompleteButton" type="button" aria-label="关闭">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m6 6 12 12M18 6 6 18"></path>
+            </svg>
+          </button>
+        </header>
+
+        <div class="completed-step-card">
+          <span>刚刚完成</span>
+          <p id="completeCurrentStep"></p>
+        </div>
+
+        <label class="field-label" for="nextSproutAction">接下来做什么？</label>
+        <textarea
+          id="nextSproutAction"
+          rows="3"
+          maxlength="100"
+          placeholder="如果还想继续，就写下新的下一步"
+        ></textarea>
+
+        <fieldset class="due-fieldset">
+          <legend>新一步的计划</legend>
+          <div class="due-options">
+            <label>
+              <input type="radio" name="nextSproutDue" value="today" checked>
+              <span>今天</span>
+            </label>
+            <label>
+              <input type="radio" name="nextSproutDue" value="week">
+              <span>本周</span>
+            </label>
+            <label>
+              <input type="radio" name="nextSproutDue" value="none">
+              <span>暂不设期限</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <footer class="modal-actions complete-actions">
+          <button class="secondary-button" id="finishSproutButton" type="button">
+            先收好，发芽完成
+          </button>
+          <button class="primary-button" type="submit">完成并继续下一步</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <dialog class="modal project-modal" id="projectDialog" aria-labelledby="projectDialogTitle">
+      <form id="projectForm" method="dialog" novalidate>
+        <header class="modal-header">
+          <div>
+            <p class="section-kicker">PROJECT BRIEF</p>
+            <h2 id="projectDialogTitle">新建项目</h2>
+          </div>
+          <button class="modal-close" id="closeProjectButton" type="button" aria-label="关闭">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m6 6 12 12M18 6 6 18"></path>
+            </svg>
+          </button>
+        </header>
+
+        <input id="projectId" type="hidden">
+        <label class="field-label" for="projectName">项目名称</label>
+        <input
+          class="text-field"
+          id="projectName"
+          type="text"
+          maxlength="60"
+          placeholder="例如：个人灵感工作台"
+        >
+
+        <label class="field-label field-label--spaced" for="projectObjectiveField">想完成什么？</label>
+        <textarea
+          id="projectObjectiveField"
+          rows="4"
+          maxlength="500"
+          placeholder="写清楚完成后的结果，而不只是要做什么。"
+        ></textarea>
+
+        <div class="form-grid">
+          <label>
+            <span class="field-label">项目状态</span>
+            <select class="text-field" id="projectStatus">
+              <option value="planning">规划中</option>
+              <option value="active" selected>进行中</option>
+              <option value="paused">已暂停</option>
+              <option value="done">已完成</option>
+            </select>
+          </label>
+          <label>
+            <span class="field-label">截止日期</span>
+            <input class="text-field" id="projectDeadline" type="date">
+          </label>
+        </div>
+
+        <footer class="modal-actions">
+          <button class="secondary-button" id="cancelProjectButton" type="button">取消</button>
+          <button class="primary-button" type="submit">保存项目</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <dialog class="modal task-modal" id="taskDialog" aria-labelledby="taskDialogTitle">
+      <form id="taskForm" method="dialog" novalidate>
+        <div
+          class="drawer-grabber"
+          id="taskDrawerGrabber"
+          role="button"
+          tabindex="0"
+          aria-label="拖动调整任务面板高度"
+        >
+          <span aria-hidden="true"></span>
+        </div>
+        <header class="modal-header">
+          <div>
+            <p class="section-kicker">TASK DETAILS</p>
+            <h2 id="taskDialogTitle">新建任务</h2>
+          </div>
+          <button class="modal-close" id="closeTaskButton" type="button" aria-label="关闭">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m6 6 12 12M18 6 6 18"></path>
+            </svg>
+          </button>
+        </header>
+
+        <input id="taskId" type="hidden">
+        <input id="taskSourceIdeaId" type="hidden">
+        <label class="field-label" for="taskProject">所属项目</label>
+        <select class="text-field" id="taskProject"></select>
+
+        <label class="field-label field-label--spaced" for="taskTitle">任务名称</label>
+        <input
+          class="text-field"
+          id="taskTitle"
+          type="text"
+          maxlength="120"
+          placeholder="写成一个可以完成的动作"
+        >
+
+        <div class="form-grid form-grid--three">
+          <label>
+            <span class="field-label">状态</span>
+            <select class="text-field" id="taskStatus">
+              <option value="todo">待开始</option>
+              <option value="doing">进行中</option>
+              <option value="blocked">被阻塞</option>
+              <option value="done">已完成</option>
+            </select>
+          </label>
+          <label>
+            <span class="field-label">优先级</span>
+            <select class="text-field" id="taskPriority">
+              <option value="high">高</option>
+              <option value="medium" selected>中</option>
+              <option value="low">低</option>
+            </select>
+          </label>
+          <label>
+            <span class="field-label">截止日期</span>
+            <input class="text-field" id="taskDueDate" type="date">
+          </label>
+        </div>
+
+        <label class="field-label field-label--spaced" for="taskDescription">说明</label>
+        <textarea
+          id="taskDescription"
+          rows="3"
+          maxlength="800"
+          placeholder="补充判断标准、相关资料或需要注意的地方。"
+        ></textarea>
+
+        <section class="checklist-editor" aria-labelledby="checklistEditorTitle">
+          <header>
+            <h3 id="checklistEditorTitle">子任务</h3>
+            <span>用来拆分这一项任务</span>
+          </header>
+          <div class="checklist-items" id="taskChecklist"></div>
+          <div class="checklist-add">
+            <input id="checklistInput" type="text" maxlength="100" placeholder="添加一个子任务">
+            <button id="addChecklistButton" type="button">添加</button>
+          </div>
+        </section>
+
+        <label class="organized-toggle focus-toggle">
+          <input id="taskFocus" type="checkbox">
+          <span class="checkbox-ui" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="m5 12 4 4L19 6"></path>
+            </svg>
+          </span>
+          <span>
+            <strong>设为今日重点</strong>
+            <small>每个项目可以有很多任务，但今天只突出一个重点</small>
+          </span>
+        </label>
+
+        <p class="source-idea-note" id="taskSourceNote" hidden></p>
+
+        <footer class="modal-actions task-modal-actions">
+          <button class="danger-text-button" id="deleteTaskButton" type="button" hidden>删除任务</button>
+          <span class="modal-action-spacer"></span>
+          <button class="secondary-button" id="cancelTaskButton" type="button">取消</button>
+          <button class="primary-button" type="submit">保存任务</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true">
+      <span id="toastMessage"></span>
+      <button id="toastAction" type="button" hidden>撤销</button>
+      <button class="toast-close" id="toastClose" type="button" aria-label="关闭提示">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m7 7 10 10M17 7 7 17"></path>
+        </svg>
+      </button>
+    </div>
+
+    <noscript>
+      <p class="noscript-message">灵感箱需要启用 JavaScript 才能保存和整理内容。</p>
+    </noscript>
+  </body>
+</html>
